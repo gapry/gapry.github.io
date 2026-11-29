@@ -1,35 +1,12 @@
-import { MarkdownHooks } from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import './MarkdownRenderer.css';
 
-const rehypeShiki = () => async (tree, file) => {
-  const { default: rehypeShikiPlugin } = await import('./shiki/highlight.js');
-  return rehypeShikiPlugin()(tree, file);
-};
-
-export default function MarkdownRenderer({ content }) {
-  const frontmatterMatch = content.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
-  
-  let tags = [];
-  let cleanContent = content;
-
-  if (frontmatterMatch) {
-    const frontmatter = frontmatterMatch[1];
-    const tagsLine = frontmatter.match(/^tags:\s*(.*)$/m);
-    if (tagsLine) {
-      tags = tagsLine[1].split(',').map(t => t.trim()).filter(Boolean);
-    }
-    cleanContent = content.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '').trim();
-  }
-
+export default function MarkdownRenderer({ post }) {
   return (
     <article className="markdown-body">
-      {tags.length > 0 && (
+      {post.tags.length > 0 && (
         <div className="tag-list post-metadata">
-          {tags.map(tag => (
+          {post.tags.map(tag => (
             <a key={tag} href={`/tag/${tag}`} className="blog-post-tags">
               #{tag}
             </a>
@@ -37,12 +14,7 @@ export default function MarkdownRenderer({ content }) {
         </div>
       )}
 
-      <MarkdownHooks
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex, rehypeShiki]}
-      >
-        {cleanContent}
-      </MarkdownHooks>
+      <div className="markdown-content" dangerouslySetInnerHTML={{ __html: post.html }} />
     </article>
   );
 }

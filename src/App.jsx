@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import Analytics from './components/Analytics';
 import NotFound from './pages/NotFound/NotFound';
 import Home from './pages/Home/Home';
@@ -6,105 +7,87 @@ import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import MarkdownRenderer from './components/MarkdownRenderer/MarkdownRenderer';
 import Tags from './pages/Tags/Tags';
+import { loadPage, routeOf } from './router';
 import siteConfig from './data/config.json';
 import './styles/App.css';
 
+const notFound = { status: '404', title: siteConfig.siteName };
+
+function shouldIntercept(event) {
+  return event.canIntercept
+    && !event.hashChange
+    && !event.formData
+    && event.downloadRequest === null
+    && event.navigationType !== 'reload'
+    && routeOf(new URL(event.destination.url).pathname) !== null;
+}
+
+function trackPageView() {
+  window.gtag?.('event', 'page_view', {
+    page_location: window.location.href,
+    page_title   : document.title,
+  });
+}
+
 export default function App() {
-  const [content, setContent] = useState('');
-  const [posts  , setPosts]   = useState([]);
-  const [status , setStatus]  = useState('loading');
+  const [page, setPage] = useState({ status: 'loading' });
 
-  const fetchMarkdown = useCallback((url, title) => {
-    fetch(url)
-      .then(res => res.text())
-      .then(text => {
-        document.title = title;
-        setContent(text);
-        setStatus('post');
-      })
-      .catch(() => setStatus('404'));
-  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    let latest = 0;
 
-  const handleRouting = useCallback((allPosts) => {
-    const params         = new URLSearchParams(window.location.search);
-    const redirectedPath = params.get('p');
-    const currentPath    = redirectedPath || window.location.pathname;
+    const show = async (pathname, signal) => {
+      const id   = ++latest;
+      const next = await loadPage(pathname, signal).catch(() => notFound);
+
+      if (id !== latest || signal.aborted) {
+        return false;
+      }
+
+      document.title = next.title;
+      flushSync(() => setPage(next));
+      return true;
+    };
+
+    const onNavigate = event => {
+      if (!shouldIntercept(event)) {
+        return;
+      }
+
+      const { pathname } = new URL(event.destination.url);
+
+      event.intercept({
+        handler: async () => {
+          const shown = await show(pathname, event.signal);
+
+          if (shown && event.navigationType !== 'traverse') {
+            trackPageView();
+          }
+        },
+      });
+    };
+
+    const redirectedPath = new URLSearchParams(window.location.search).get('p');
 
     if (redirectedPath) {
       window.history.replaceState(null, '', redirectedPath);
     }
 
-    const pathClean = currentPath.replace(/\.html$/, '');
-    const parts     = pathClean.split('/').filter(Boolean);
-    
-    if (parts.length === 1 && parts[0] === 'tags') {
-      document.title = `Tags | ${siteConfig.siteName}`;
-      setStatus('tags-cloud'); 
-      return;
-    }
+    show(window.location.pathname, controller.signal);
+    window.navigation?.addEventListener('navigate', onNavigate);
 
-    if (parts[0] === 'tag' && parts[1]) {
-      const tagName  = decodeURIComponent(parts[1]);
-      const filtered = allPosts.filter(p => p.tags && p.tags.includes(tagName));
-      
-      document.title = `Tag: ${tagName} | ${siteConfig.siteName}`;      
-      setPosts(filtered); 
-      setStatus('home'); 
-      return;
-    }
-
-    if (parts.length === 0 || (parts.length === 1 && parts[0] === 'index')) {
-      document.title = siteConfig.siteName;
-      setPosts(allPosts);
-      setStatus('home');
-      return;
-    }
-
-    if (parts.length === 1 && parts[0] === 'about') {
-      fetchMarkdown('/about.md', `About | ${siteConfig.siteName}`);
-      return;
-    }
-
-    if (parts.length === 4) {
-      const [year, month, day, slug] = parts;
-
-      const found = allPosts.find(p => 
-        p.year === year && p.month === month && p.day === day && p.slug === slug
-      );
-
-      if (found) {
-        fetchMarkdown(`/posts/${year}/${found.originalName}.md`, `${found.title} | ${siteConfig.siteName}`);
-        return;
-      }
-    }
-
-    setStatus('404');
-  }, [fetchMarkdown]);
-
-  useEffect(() => {
-    fetch('/posts.json')
-      .then(res => res.json())
-      .then(data => {
-        setPosts(data);
-        handleRouting(data);
-      })
-      .catch(() => setStatus('404'));
-
-    const onPopState = () => {
-      fetch('/posts.json').then(res => res.json()).then(handleRouting);
+    return () => {
+      controller.abort();
+      window.navigation?.removeEventListener('navigate', onNavigate);
     };
-
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [handleRouting]);
+  }, []);
 
   const renderContent = () => {
-    switch (status) {
+    switch (page.status) {
       case 'loading':    return <div className="loading">Loading...</div>;
-      case '404':        return <NotFound />;
-      case 'home':       return <Home posts={posts} />;
-      case 'tags-cloud': return <Tags allPosts={posts} />;
-      case 'post':       return <MarkdownRenderer content={content} />;
+      case 'home':       return <Home posts={page.posts} />;
+      case 'tags-cloud': return <Tags allPosts={page.posts} />;
+      case 'post':       return <MarkdownRenderer post={page.post} />;
       default:           return <NotFound />;
     }
   };

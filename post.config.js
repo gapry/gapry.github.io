@@ -1,9 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import { renderMarkdown } from './src/components/MarkdownRenderer/markdown.js';
 
 const postsDir = './public/posts';
 const distDir  = './dist';
 const allPosts = [];
+const sources  = new Map();
 const years    = fs.readdirSync(postsDir);
 
 years.forEach(year => {
@@ -37,6 +39,8 @@ years.forEach(year => {
         const d    = parts[2];
         const slug = parts.slice(3).join('-');
 
+        sources.set(fileName, content);
+
         allPosts.push({
           year         : y,
           month        : m,
@@ -65,9 +69,21 @@ const postsData = JSON.stringify(allPosts, null, 2);
 fs.writeFileSync('./public/posts.json', postsData);
 
 if (fs.existsSync(path.join(distDir, 'index.html'))) {
-  fs.writeFileSync(path.join(distDir, 'posts.json'), postsData);
+  const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 
-  allPosts.forEach(post => {
+  const writePage = (file, preload) => {
+    const preloadTag = `  <link rel="preload" href="${preload}" as="fetch" crossorigin>\n  </head>`;
+    fs.writeFileSync(file, preload ? template.replace('</head>', preloadTag) : template);
+  };
+
+  const writeContent = async (file, source) => {
+    fs.writeFileSync(file, JSON.stringify(await renderMarkdown(source)));
+  };
+
+  fs.writeFileSync(path.join(distDir, 'posts.json'), postsData);
+  writePage(path.join(distDir, 'index.html'), '/posts.json');
+
+  for (const post of allPosts) {
     const targetDir = path.join(distDir, post.year, post.month, post.day);
 
     if (!fs.existsSync(targetDir)) {
@@ -76,11 +92,16 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
       });
     }
 
-    fs.copyFileSync(
-      path.join(distDir  , 'index.html'),
-      path.join(targetDir, `${post.slug}.html`)
+    writePage(
+      path.join(targetDir, `${post.slug}.html`),
+      `/${post.year}/${post.month}/${post.day}/${post.slug}.json`
     );
-  });
+
+    await writeContent(
+      path.join(targetDir, `${post.slug}.json`),
+      sources.get(post.originalName)
+    );
+  }
 
   const allTags = [...new Set(allPosts.flatMap(p => p.tags))];
   
@@ -93,28 +114,28 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
       });
     }
     
-    fs.copyFileSync(
-      path.join(distDir, 'index.html'), 
-      path.join(tagDir, 'index.html')
-    );
+    writePage(path.join(tagDir, 'index.html'), '/posts.json');
   });
 
   const tagsPageDir = path.join(distDir, 'tags');
   if (!fs.existsSync(tagsPageDir)) {
     fs.mkdirSync(tagsPageDir, { recursive: true });
   }
-  fs.copyFileSync(
-    path.join(distDir, 'index.html'),
-    path.join(tagsPageDir, 'index.html') 
-  );
+  writePage(path.join(tagsPageDir, 'index.html'), '/posts.json');
 
-  const PagesComponents = ['404.html', 'about.html', 'tags.html']; 
-  PagesComponents.forEach(page => {
-    fs.copyFileSync(
-      path.join(distDir, 'index.html'),
-      path.join(distDir, page)
-    );
+  const PagesComponents = {
+    '404.html'  : null,
+    'about.html': '/about.json',
+    'tags.html' : '/posts.json',
+  };
+  Object.entries(PagesComponents).forEach(([page, preload]) => {
+    writePage(path.join(distDir, page), preload);
   });
+
+  await writeContent(
+    path.join(distDir, 'about.json'),
+    fs.readFileSync('./public/about.md', 'utf8')
+  );
 }
 
 console.log(`✅ Build ${allPosts.length} Posts Successfully`);
