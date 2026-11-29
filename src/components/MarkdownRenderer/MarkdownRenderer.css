@@ -91,42 +91,32 @@
   overflow-x: auto;
 }
 
+.markdown-body pre.shiki {
+  margin: 0.5em 0;
+  padding: 1em;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 4;
+}
+
 .markdown-body pre code {
   background-color: transparent;
   padding: 0;
-  color: var(--color-text);
+  color: inherit;
 }
 
-.markdown-body :is(pre, pre div, table) {
+.markdown-body pre.shiki code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.markdown-body :is(pre, table) {
   scrollbar-width: none;
 }
 
-.markdown-body :is(pre, pre div, table)::-webkit-scrollbar {
+.markdown-body :is(pre, table)::-webkit-scrollbar {
   display: none;
-}
-
-.markdown-body .ansi-green {
-  color: var(--color-ansi-green);
-}
-
-.markdown-body .ansi-red {
-  color: var(--color-ansi-red);
-}
-
-.markdown-body .ansi-yellow {
-  color: var(--color-ansi-yellow);
-}
-
-.markdown-body .ansi-blue {
-  color: var(--color-ansi-blue);
-}
-
-.markdown-body .ansi-magenta {
-  color: var(--color-ansi-magenta);
-}
-
-.markdown-body .ansi-cyan {
-  color: var(--color-ansi-cyan);
 }
 
 .katex {

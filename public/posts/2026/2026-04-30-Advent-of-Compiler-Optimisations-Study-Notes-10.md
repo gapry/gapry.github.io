@@ -12,7 +12,7 @@ My notes focus on reproducing and verifying [Matt Godbolt](https://xania.org/Mat
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 ## Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -31,7 +31,7 @@ radare2 5.5.0 0 @ linux-x86-64 git.5.5.0
 Let's do a quick introduction of `std::span` first.
 It provides a uniform interface for contiguous sequences of objects like vectors, arrays, or raw C-style arrays.
 
-```bash
+```console
 $ cat main.cpp
 ```
 
@@ -64,7 +64,7 @@ int main() {
 }
 ```
 
-```bash
+```console
 $ rm -f *.out; clang++ -std=c++20 -o app.out main.cpp; ./app.out
 15
 16.8
@@ -81,7 +81,7 @@ To force on loop unrolling, we will disable the SIMD by `-fno-vectorize -mno-sse
 
 It is the standard for-loop and corresponding assembly.
 
-```bash
+```console
 $ cat sum.cpp
 ```
 
@@ -95,15 +95,15 @@ int sum(int data[8]) {
 }
 ```
 
-```bash
+```console
 $ clang++ -std=c++20 -O2 -fno-unroll-loops -fno-vectorize -mno-sse -mno-avx -c sum.cpp
 ```
 
-```bash
+```console
 $ llvm-objdump -d --disassemble-symbols=$(nm sum.o | awk '/sum/ {print $3}') --x86-asm-syntax=intel sum.o
 ```
 
-```x86asm
+```asm
 sum.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -123,7 +123,7 @@ Disassembly of section .text:
 
 We can manually unroll the loop using the following way.
 
-```bash
+```console
 $ cat sum.cpp
 ```
 
@@ -142,15 +142,15 @@ int sum(int data[8]) {
 }
 ```
 
-```bash
+```console
 $ clang++ -std=c++20 -O2 -fno-unroll-loops -fno-vectorize -mno-sse -mno-avx -c sum.cpp
 ```
 
-```bash
+```console
 $ llvm-objdump -d --disassemble-symbols=$(nm sum.o | awk '/sum/ {print $3}') --x86-asm-syntax=intel sum.o
 ```
 
-```x86asm
+```asm
 sum.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -173,7 +173,7 @@ In previous examples, we use `-fno-unroll-loops` to disable the compiler from do
 
 For now, we enable it and see the output assembly is as same as the part02, which manually unrolled in C code.
 
-```bash
+```console
 $ cat sum.cpp
 ```
 
@@ -187,15 +187,15 @@ int sum(int data[8]) {
 }
 ```
 
-```bash
+```console
 $ clang++ -std=c++20 -O2 -fno-vectorize -mno-sse -mno-avx -c sum.cpp
 ```
 
-```bash
+```console
 $ llvm-objdump -d --disassemble-symbols=$(nm sum.o | awk '/sum/ {print $3}') --x86-asm-syntax=intel sum.o
 ```
 
-```x86asm
+```asm
 sum.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -221,7 +221,7 @@ performs  loop unrolling when the size is fixed at compile-time.
 
 In this case, the span size is unknown hence the compiler generated the standard loop assembly code.
 
-```bash
+```console
 $ cat sum.cpp
 ```
 
@@ -237,15 +237,15 @@ int sum(std::span<int> dataset) {
 }
 ```
 
-```bash
+```console
 $ clang++ -std=c++20 -O2 -fno-vectorize -mno-sse -mno-avx -c sum.cpp
 ```
 
-```bash
+```console
 $ radare2 -q -e bin.cache=true -c "aa; pdf" sum.o
 ```
 
-```radare2
+```text
             ;-- section..text:
             ;-- .text:
             ;-- reloc..text:
@@ -271,7 +271,7 @@ $ radare2 -q -e bin.cache=true -c "aa; pdf" sum.o
 
 In this case, the span size is defined hence the compiler can perform the loop unrolling.
 
-```bash
+```console
 $ cat sum.cpp
 ```
 
@@ -287,15 +287,15 @@ int sum(std::span<int, 8> dataset) {
 }
 ```
 
-```bash
+```console
 $ clang++ -std=c++20 -O2 -fno-vectorize -mno-sse -mno-avx -c sum.cpp
 ```
 
-```bash
+```console
 $ radare2 -q -e bin.cache=true -c "aa; pdf" sum.o
 ```
 
-```radare2
+```text
             ;-- section..text:
             ;-- .text:
             ;-- reloc..text:

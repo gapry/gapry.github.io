@@ -13,7 +13,7 @@ My notes focus on reproducing and verifying [Matt Godbolt](https://xania.org/Mat
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 ## Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -31,7 +31,7 @@ Ubuntu LLVM version 18.1.8
 
 I compile the code with `-O2` only.
 
-```bash
+```console
 $ vim main.c
 ```
 
@@ -56,12 +56,12 @@ int main(void) {
 }
 ```
 
-```bash
+```console
 $ rm -f app.out && clang -O2 -o app.out main.c 
 $ llvm-objdump -d --disassemble-symbols=count_set_bits --x86-asm-syntax=att app.out
 ```
 
-```x86asm
+```asm
 0000000000001140 <count_set_bits>:
     1140: 31 c0                         xorl    %eax, %eax
     1142: 85 ff                         testl   %edi, %edi
@@ -76,12 +76,12 @@ $ llvm-objdump -d --disassemble-symbols=count_set_bits --x86-asm-syntax=att app.
     115c: 0f 1f 40 00                   nopl    (%rax)
 ```
 
-```bash
+```console
 $ rm -f app.out && gcc -O2 -o app.out main.c
 $ llvm-objdump -d --disassemble-symbols=count_set_bits --x86-asm-syntax=att app.out
 ```
 
-```x86asm
+```asm
 0000000000001180 <count_set_bits>:
     1180: f3 0f 1e fa                   endbr64
     1184: 31 c0                         xorl    %eax, %eax
@@ -104,7 +104,7 @@ a loop with a conditional branch to implement bit counting.
 
 I use `-O2` and `-mpopcnt` to optimize the code.
 
-```bash
+```console
 $ vim main.c
 ```
 
@@ -129,24 +129,24 @@ int main(void) {
 }
 ```
 
-```bash
+```console
 $ rm -f app.out && clang -O2 -mpopcnt -o app.out main.c
 $ llvm-objdump -d --disassemble-symbols=count_set_bits --x86-asm-syntax=att app.out
 ```
 
-```x86asm
+```asm
 0000000000001140 <count_set_bits>:
     1140: f3 0f b8 c7                   popcntl %edi, %eax
     1144: c3                            retq
     1145: 66 66 2e 0f 1f 84 00 00 00 00 00      nopw    %cs:(%rax,%rax)
 ```
 
-```bash
+```console
 $ rm -f app.out && gcc -O2 -mpopcnt -o app.out main.c
 $ llvm-objdump -d --disassemble-symbols=count_set_bits --x86-asm-syntax=att app.out
 ```
 
-```x86asm
+```asm
 0000000000001180 <count_set_bits>:
     1180: f3 0f 1e fa                   endbr64
     1184: 31 c0                         xorl    %eax, %eax

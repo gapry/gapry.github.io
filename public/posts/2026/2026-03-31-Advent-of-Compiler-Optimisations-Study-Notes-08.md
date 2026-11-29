@@ -12,7 +12,7 @@ My notes focus on reproducing and verifying [Matt Godbolt](https://xania.org/Mat
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 #### Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -40,7 +40,7 @@ We will use `g++` and `clang++` to compile the same code, then utilize `llvm-obj
 We use `__asm__` markers **[1]** to define a specific code region for `llvm-mca`,
 allowing us to analyze the benchmark.
 
-```bash
+```console
 $ cat sum1.cpp
 ```
 
@@ -60,12 +60,12 @@ int sum1(const std::vector<int>& xs) {
 
 #### Use g++ to compile
 
-```bash
+```console
 $ g++ -O2 -c sum1.cpp
 $ llvm-objdump -d --disassemble-symbols=$(nm sum1.o | awk '/sum1/ {print $3}') --x86-asm-syntax=att sum1.o
 ```
 
-```x86asm
+```asm
 sum1.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -93,7 +93,7 @@ Disassembly of section .text:
       32: eb f8                         jmp     0x2c <_Z4sum1RKSt6vectorIiSaIiEE+0x2c>
 ```
 
-```bash
+```console
 $ g++ -O2 -S sum1.cpp -o sum1.s
 $ llvm-mca -march=x86-64 -mcpu=x86-64 -timeline sum1.s
 ```
@@ -114,12 +114,12 @@ Block RThroughput: 3.5
 
 #### Use clang++ to compile
 
-```bash
+```console
 $ clang++ -O2 -c sum1.cpp
 $ llvm-objdump -d --disassemble-symbols=$(nm sum1.o | awk '/sum1/ {print $3}') --x86-asm-syntax=att sum1.o
 ```
 
-```x86asm
+```asm
 sum1.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -168,7 +168,7 @@ Disassembly of section .text:
       84: eb f2                         jmp     0x78 <_Z4sum1RKSt6vectorIiSaIiEE+0x78>
 ```
 
-```bash
+```console
 $ clang++ -O2 -S sum1.cpp -o sum1.s
 $ llvm-mca -march=x86-64 -mcpu=x86-64 -timeline sum1.s
 ```
@@ -233,7 +233,7 @@ Although `clang++` demonstrates better IPC,
 Again, We use `__asm__` markers **[1]** to define a specific code region for `llvm-mca`,
 allowing us to analyze the benchmark.
 
-```bash
+```console
 $ cat sum2.cpp
 ```
 
@@ -253,12 +253,12 @@ int sum2(const std::vector<int>& xs) {
 
 #### Use g++ to compile
 
-```bash
+```console
 $ g++ -O2 -c sum2.cpp
 $ llvm-objdump -d --disassemble-symbols=$(nm sum2.o | awk '/sum2/ {print $3}') --x86-asm-syntax=att sum2.o
 ```
 
-```x86asm
+```asm
 sum2.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -279,7 +279,7 @@ Disassembly of section .text:
       25: c3                            retq
 ```
 
-```bash
+```console
 $ g++ -O2 -S sum2.cpp -o sum2.s
 $ llvm-mca -march=x86-64 -mcpu=x86-64 -timeline sum2.s
 ```
@@ -299,12 +299,12 @@ Block RThroughput: 2.5
 ```
 
 #### Use clang++ to compile
-```bash
+```console
 $ clang++ -O2 -c sum2.cpp
 $ llvm-objdump -d --disassemble-symbols=$(nm sum2.o | awk '/sum2/ {print $3}') --x86-asm-syntax=att sum2.o
 ```
 
-```x86asm
+```asm
 sum2.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -356,11 +356,11 @@ Disassembly of section .text:
       9b: c3                            retq
 ```
 
-```bash
+```console
 $ clang++ -O2 -S sum2.cpp -o sum2.s
 ```
 
-```bash
+```console
 $ llvm-mca -march=x86-64 -mcpu=x86-64 -timeline sum2.s
 ```
 
@@ -372,7 +372,7 @@ sum2.s:67:3: note: unable to find an active anonymous region
         # LLVM-MCA-END
 ```
 
-```bash
+```console
 $ grep -n "LLVM-MCA" sum2.s
 10:     # LLVM-MCA-BEGIN
 29:     # LLVM-MCA-END

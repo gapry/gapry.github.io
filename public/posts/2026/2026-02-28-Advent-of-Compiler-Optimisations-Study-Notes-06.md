@@ -12,7 +12,7 @@ My notes focus on reproducing and verifying [Matt Godbolt](https://xania.org/Mat
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 #### Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -31,7 +31,7 @@ $ echo $SHELL
 
 ## x86 Signed Integer Division 
 
-```bash
+```console
 $ nvim div.c
 ```
 
@@ -41,11 +41,11 @@ int div(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c div.c; llvm-objdump -d --x86-asm-syntax=att div.o
 ```
 
-```x86asm
+```asm
 div.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -59,7 +59,7 @@ Disassembly of section .text:
 ```
 
 Instructions:
-```x86asm
+```asm
 leal    <offset>(<base>), <Rd> ; <Rd>   = offset + base
 cmovnsl <Rs>, <Rd>             ; cmov   = conditional move
                                ; ns     = Not Signed
@@ -77,7 +77,7 @@ int main(void) {
 }
 ```
 
-```bash
+```console
 $ clang -o app.out main.c
 $ ./app.out
 $ 0 0
@@ -94,7 +94,7 @@ int main(void) {
 } 
 ```
 
-```bash
+```console
 $ clang -o app.out main.c
 $ ./app.out
 $ 0 -1
@@ -138,11 +138,11 @@ unsigned div(unsigned x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c div.c; llvm-objdump -d --x86-asm-syntax=att div.o
 ```
 
-```x86asm
+```asm
 div.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -154,7 +154,7 @@ Disassembly of section .text:
 ```
 
 Instruction: 
-```x86asm
+```asm
 shrl <imm>, <Rd> ; shr := Shift Right Logical, that is <Rd> = <Rd> >> <imm>
 ```
 
@@ -172,7 +172,7 @@ Here, I show an example to you.
 | -3           | 0b1101          | `sarl $2` | 0b1111        |
 
 ## Arm Signed Division (AArch64)
-```bash
+```console
 $ nvim div.c
 ```
 
@@ -182,11 +182,11 @@ int div(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c div.c; llvm-objdump -d div.o
 ```
 
-```armasm
+```text
 div.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -202,7 +202,7 @@ Disassembly of section .text:
 The reason is the same as in the previous x86 case, we need to know why we need to use `0x1FF`.
 
 Instructions:
-```armasm
+```text
 add <Wd>, <Wn>, #imm          ; w8 = w0 + 0x1ff
 cmp <Wn>, #imm                ; Compares w0 with #0x0, and update the processor flags NZCV
 csel <Wd>, <Wn>, <Wm>, <cond> ; Conditional Select. 
@@ -219,7 +219,7 @@ asr <Wd>, <Wn>, #imm          ; Arithmetic Shift Right, w0 = w8 >> 9
 | **V** | oVerflow | 28  | A signed overflow occurred (result exceeded signed range).  |
 
 ## Arm Unsigned Division (AArch64)
-```bash
+```console
 $ nvim div.c
 ```
 
@@ -229,11 +229,11 @@ unsigned div(unsigned x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c div.c; llvm-objdump -d div.o
 ```
 
-```armasm
+```text
 div.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -244,7 +244,7 @@ Disassembly of section .text:
 ```
 
 Instruction: 
-```armasm
+```text
 lsr <Wd>, <Wn>, #imm ; Logical Shift Right, that is w0 = w0 >> 9.
 ```
 

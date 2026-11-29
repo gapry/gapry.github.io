@@ -12,7 +12,7 @@ My notes focus on reproducing and verifying [Matt Godbolt](https://xania.org/Mat
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 #### Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -46,7 +46,7 @@ $$
 a_n = a_1 + (n - 1) d
 $$
 
-```bash
+```console
 $ cat main.c
 ```
 
@@ -59,12 +59,12 @@ void sum(int* a, int n, int d) {
 }
 ```
 
-```bash
+```console
 $ gcc -O2 -c main.c
 $ llvm-objdump -d --disassemble-symbols=sum --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 0000000000000000 <sum>:
  0: f3 0f 1e fa          endbr64 
  4: 8b 07                movl   (%rdi), %eax        ; Load a[0] into %eax outside the loop
@@ -90,7 +90,7 @@ $$
 a_{n + 1} = a_{n} + d
 $$
 
-```bash
+```console
 $ cat main.c
 ```
 
@@ -104,12 +104,12 @@ void sum(int* a, int n, int d) {
 }
 ```
 
-```bash
+```console
 $ gcc -O2 -c main.c
 $ llvm-objdump -d --disassemble-symbols=sum --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 0000000000000000 <sum>:
  0: f3 0f 1e fa          endbr64
  4: 8b 07                movl    (%rdi), %eax        ; Load a[0] into %eax outside the loop
