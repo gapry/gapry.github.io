@@ -13,4 +13,7 @@ clean:
 fmt:
 	bunx eslint --fix .
 
-.PHONY: install build dev clean fmt
+bench: build
+	@for file in bench/*.js; do echo; bun $$file || exit 1; done
+
+.PHONY: install build dev clean fmt bench
