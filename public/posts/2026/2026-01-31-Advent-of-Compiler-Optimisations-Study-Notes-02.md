@@ -16,7 +16,7 @@ Selected technical insights from the YouTube comment section are reproduced at t
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 #### Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -37,7 +37,7 @@ $ echo $SHELL
 
 To understand how `clang` translates `C` addition into `x86-64` machine instructions, we use the following implementation
 
-```bash
+```console
 $ nvim add.c
 ```
 
@@ -49,11 +49,11 @@ int add(int x, int y) {
 
 ## Unoptimized Analysis
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O0 -c add.c; llvm-objdump -d --x86-asm-syntax=att add.o
 ```
 
-```x86asm
+```asm
 add.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -79,7 +79,7 @@ the compiler cannot translate `a = b + c` directly to a single `add` instruction
 value of `b` or `c` before the operation is executed, the compiler needs to use `mov` instruction to 
 initialize the destination with one of the operands first:
 
-```x86asm
+```asm
 movl    -0x4(%rbp), %eax
 addl    -0x8(%rbp), %eax
 ```
@@ -87,11 +87,11 @@ addl    -0x8(%rbp), %eax
 Hence, the compiler needs to use two instructions to execute the addition at the -O0 level. 
 
 ## Optimized Analysis
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c add.c; llvm-objdump -d --x86-asm-syntax=att add.o
 ```
 
-```x86asm
+```asm
 add.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -112,11 +112,11 @@ The following assembly code demonstrates these two approaches:
 one utilizing the `mov` + `add` instruction sequence, 
 and the other employing a single `lea` instruction.
 
-```bash
+```console
 $ nvim add.s
 ```
 
-```x86asm
+```asm
 .section .note.GNU-stack, "", @progbits
 
 .section .rodata
@@ -158,7 +158,7 @@ main:
   retq
 ```
 
-```bash
+```console
 $ rm -f (path filter *.out); clang -o add.out add.s; ./add.out
 Result: 3
 Result: 3

@@ -14,7 +14,7 @@ Selected technical insights from the YouTube comment section are reproduced at t
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 #### Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -41,7 +41,7 @@ These notes document specific patterns and filter out redundant results, highlig
 
 ## Case 01 : `x * 2`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -51,11 +51,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -75,7 +75,7 @@ Here, it uses the leal instruction to perform `x + x` in a single cycle.
 
 ## Case 02: `x * 3`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -85,11 +85,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -103,7 +103,7 @@ It utilizes x86 the `lea` with **Base + (Index * Scale)** addressing to calculat
 
 ## Case 03: `x * 4`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -113,11 +113,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -132,7 +132,7 @@ eliminating the need for separate shift and multiply instructions.
 
 ## Case 04 : `x * 6`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -142,11 +142,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -173,7 +173,7 @@ Consequently, the compiler must break the operation into multiple valid steps to
 
 ## Case 05 : `x * 7`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -183,11 +183,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -202,7 +202,7 @@ The compiler uses **multiply and subtract** logic: It first scales `x` by 8 usin
 
 ## Case 06 : `x * 11`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -212,11 +212,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -232,7 +232,7 @@ first `x + x * 4`, followed by `x + (5x * 2)`.
 
 ## Case 07 : `x * 12`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -242,11 +242,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -262,7 +262,7 @@ first `x << 2`, followed by `4x + (4x * 2)`.
 
 ## Case 08: `x * 14`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -272,11 +272,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -296,7 +296,7 @@ The compiler splits the multiplication `x * 14` into three distinct steps:
 
 ## Case 09: `x * 16`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -306,11 +306,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -327,7 +327,7 @@ It need to generate an extra instruction to move the input value from `%edi` to 
 
 ## Case 10: `x * 17`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -337,11 +337,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c mul.c; llvm-objdump -d --x86-asm-syntax=att mul.o
 ```
 
-```x86asm
+```asm
 mul.o:  file format elf64-x86-64
 
 Disassembly of section .text:

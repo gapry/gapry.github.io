@@ -14,7 +14,7 @@ Selected technical insights from the YouTube comment section are reproduced at t
 Written by me and assisted by AI, proofread by me and assisted by AI. 
 
 #### Development Environment
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -43,7 +43,7 @@ I identified six distinct compiler optimization strategies that I would like to 
 
 ## Case 01 : `x * 2`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -53,11 +53,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c mul.c; llvm-objdump -d mul.o
 ```
 
-```armasm
+```text
 mul.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -75,7 +75,7 @@ Shifting a register left by 1 bit is equivalent to multiplying by 2.
 
 ## Case 02: `x * 3`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -85,11 +85,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c mul.c; llvm-objdump -d mul.o
 ```
 
-```armasm
+```text
 mul.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -107,7 +107,7 @@ The operation represents the formula `w0 = w0 + (w0 << 1)`, which computes `x = 
 
 ## Case 03 : `x * 6`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -117,11 +117,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c mul.c; llvm-objdump -d mul.o
 ```
 
-```armasm
+```text
 mul.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -133,7 +133,7 @@ Disassembly of section .text:
 ```
 
 ARM Instructions: 
-```armasm
+```text
 add <Rd>, <Rn>, <Rm>, lsl #<shift>
 lsl <Rd>, <Rn>, #<shift>
 ```
@@ -144,7 +144,7 @@ Second, it calculates `w0 = (w8 << 1) = 2 * w8 = 2 * (3 * w0) = 6 * w0`
 
 ## Case 04 : `x * 7`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -154,11 +154,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c mul.c; llvm-objdump -d mul.o
 ```
 
-```armasm
+```text
 mul.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -170,7 +170,7 @@ Disassembly of section .text:
 ```
 
 ARM Instructions: 
-```armasm
+```text
 lsl <Rd>, <Rn>, #<shift>
 sub <Rd>, <Rn>, <Rm>
 ```
@@ -181,7 +181,7 @@ It then performs `w0 = w8 - w0 = 8 * w0 - w0 = 7 * w0`.
 
 ## Case 05 : `x * 11`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -191,11 +191,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c mul.c; llvm-objdump -d mul.o
 ```
 
-```armasm
+```text
 mul.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -207,7 +207,7 @@ Disassembly of section .text:
 ```
 
 ARM Instructions:
-```armasm
+```text
 mov <Rd>, <Imm>
 mul <Rd>, <Rn>, <Rm>
 ```
@@ -216,7 +216,7 @@ The compiler defaults to the `mul` instruction because decomposing the constant 
 
 If the compiler were to adopt a manual shift-and-subtract strategy, 
 the code generator would need to output three instructions:
-```armasm
+```text
 add w8, w0, w0, lsl #1   // w8 = x + 2x = 3x
 lsl w8, w8, #2           // w8 = w8 << 2 = 3x << 2 = 3x * 4 = 12x
 sub w0, w8, w0           // w0 = 12x - x = 11x
@@ -226,7 +226,7 @@ the compiler achieves the same result in only 2 instructions.
 
 ## Case 06 : `x * 14`
 
-```bash
+```console
 $ nvim mul.c
 ```
 
@@ -236,11 +236,11 @@ int mul(int x) {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -target aarch64-linux-gnu -c mul.c; llvm-objdump -d mul.o
 ```
 
-```armasm
+```text
 mul.o:  file format elf64-littleaarch64
 
 Disassembly of section .text:
@@ -252,7 +252,7 @@ Disassembly of section .text:
 ```
 
 ARM Instructions:
-```armasm
+```text
 lsl <Rd>, <Rn>, #<shift>
 sub <Rd>, <Rn>, <Rm>, lsl #<shift>
 ```
