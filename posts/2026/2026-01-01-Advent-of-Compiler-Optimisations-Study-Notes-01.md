@@ -9,7 +9,7 @@ These notes are based on the post [**Why xor eax, eax?**](https://xania.org/2025
 
 #### Development Environment
 
-```bash
+```console
 $ lsb_release -d
 Description:	Ubuntu 24.04.3 LTS
 
@@ -49,7 +49,7 @@ Source Code (*.c) --->  |    &     |  --->   |  Optimizer |  --->   |  Generator
 For now, we use `main.c` as input (shown below), apply different optimization levels, 
 and use `llvm-objdump` to analyze the corresponding assembly code.
 
-```bash
+```console
 $ nvim main.c
 ```
 
@@ -61,11 +61,11 @@ int main() {
 
 ###### Use `-O0` as optimization level
 
-```bash
+```console
 $ rm -f (path filter *.o); gcc -O0 -c main.c; llvm-objdump -d --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 main.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -79,7 +79,7 @@ Disassembly of section .text:
        e: c3                            retq
 ```
 
-```bash
+```console
 $ size main.o
 ```
 
@@ -91,11 +91,11 @@ text	   data	    bss	    dec	    hex	filename
 As `-O0`, the compiler generates a stack frame, leading to unnecessary instruction overhead. 
 
 ###### Use `-O1` as optimization level
-```bash
+```console
 $ rm -f (path filter *.o); gcc -O1 -c main.c; llvm-objdump -d --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 main.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -106,7 +106,7 @@ Disassembly of section .text:
        9: c3                            retq
 ```
 
-```bash
+```console
 $ size main.o
 ```
 
@@ -118,11 +118,11 @@ text	   data	    bss	    dec	    hex	filename
 It reduces the output from six instructions to three by removing the stack frame setup. 
 
 ###### Use `-O2` as optimization level
-```bash
+```console
 $ rm -f (path filter *.o); gcc -O2 -c main.c; llvm-objdump -d --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 main.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -133,7 +133,7 @@ Disassembly of section .text:
        6: c3                            retq
 ```
 
-```bash
+```console
 $ size main.o
 ```
 
@@ -149,15 +149,15 @@ making it smaller than the five bytes `movl  $0x0, %eax`.
 Hence, you can see the total `.text` size reduces from 90 bytes to 87 bytes.
 
 #### How about we change `gcc` to `clang`?
-```bash
+```console
 $ rm -f (path filter *.o); clang -O1 -c main.c; llvm-objdump -d --x86-asm-syntax=att main.o
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O1 -c main.c; llvm-objdump -d --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 main.o: file format elf64-x86-64
 
 Disassembly of section .text:
@@ -172,7 +172,7 @@ Additionally, it consists of only two instructions because Clang does not genera
 
 #### Why `eax`, not `rax` ?
 
-```bash
+```console
 $ nvim get_val.c
 ```
 
@@ -182,11 +182,11 @@ long get_val() {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o); clang -O2 -c get_val.c; llvm-objdump -d --x86-asm-syntax=att get_val.o
 ```
 
-```x86asm
+```asm
 get_val.o:  file format elf64-x86-64
 
 Disassembly of section .text:
@@ -203,7 +203,7 @@ into the upper 32 bits of the corresponding 64-bit register.
 
 Let's see an example for verifying Zero-Extension with LLDB
 
-```bash
+```console
 $ nvim main.c
 ```
 
@@ -213,7 +213,7 @@ int main() {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.out); clang -g -O2 -o app.out main.c; lldb app.out
 ```
 
@@ -258,7 +258,7 @@ The LLDB output confirms that even though `xorl` only targets the lower 32 bits 
 the hardware automatically cleared the entire 64-bit `%rax` register.
 
 #### Caller/Callee Arguments
-```bash
+```console
 $ nvim main.c
 ```
 
@@ -275,13 +275,13 @@ void f() {
 }
 ```
 
-```bash
+```console
 $ rm -f (path filter *.o)
 $ clang -O2 -c main.c
 $ llvm-objdump -d --disassemble-symbols=f --x86-asm-syntax=att main.o
 ```
 
-```x86asm
+```asm
 main.o:	file format elf64-x86-64
 
 Disassembly of section .text:
